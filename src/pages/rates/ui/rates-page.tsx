@@ -4,6 +4,8 @@ import { useEffect } from "react";
 
 import { Header } from "@widgets/header";
 
+import { BinanceHoldingsSection } from "@features/binance";
+
 import { useCurrenciesStore } from "@entities/currency";
 import {
   isCryptoCurrencyCode,
@@ -151,6 +153,7 @@ export const RatesPage = () => {
         Курс за 1 единицу валюты. Криптовалюты считаются через USDT ≈ USD по
         курсу НБРБ.
       </p>
+      <BinanceHoldingsSection />
     </PageLayout>
   );
 };

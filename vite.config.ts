@@ -18,6 +18,16 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react()],
+    server: {
+      proxy: {
+        // Signed Binance requests from the web dev build (no CORS there).
+        "/binance-proxy": {
+          target: "https://api.binance.com",
+          changeOrigin: true,
+          rewrite: (requestPath) => requestPath.replace(/^\/binance-proxy/, ""),
+        },
+      },
+    },
     resolve: {
       alias: {
         "@app": path.resolve("src/app"),

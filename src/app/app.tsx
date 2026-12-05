@@ -6,6 +6,7 @@ import {
 
 import { AccountOverviewPage } from "@pages/account-overview";
 import { BalancesPage } from "@pages/balances";
+import { BinancePage } from "@pages/binance";
 import { CategoriesPage } from "@pages/categories";
 import { CreateAccountPage } from "@pages/create-account";
 import { CreateCurrencyPage } from "@pages/create-currency";
@@ -126,6 +127,10 @@ const router = createBrowserRouter([
       {
         path: "/currency-codes",
         element: <CurrencyCodesPage />,
+      },
+      {
+        path: "/binance",
+        element: <BinancePage />,
       },
     ],
   },
