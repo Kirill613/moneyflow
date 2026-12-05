@@ -36,6 +36,7 @@ import { NotificationsScheduler } from "@features/notifications";
 
 import { BackButtonContextProvider } from "@shared/lib/back-button-context";
 
+import { BinanceAccountSync } from "./binance-account-sync";
 import { useLoadState } from "./hooks/use-load-state";
 
 const router = createBrowserRouter([
@@ -150,6 +151,7 @@ export const App = () => {
     <BackButtonContextProvider>
       <RouterProvider router={router} />
       <NotificationsScheduler />
+      <BinanceAccountSync />
     </BackButtonContextProvider>
   );
 };

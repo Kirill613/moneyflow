@@ -19,6 +19,8 @@ export interface CreateAccountDTO {
   icon: AccountIcon;
   initialBalance: string;
   currencyId: string;
+  // balance is kept equal to the Binance holdings total
+  binanceSync?: boolean;
 }
 
 export type UpdateAccountDTO = CreateAccountDTO;

@@ -51,6 +51,7 @@ const v3AccountSchema = z.object({
   initialBalance: z.string().regex(decimalRegex),
   currencyId: z.string().uuid(),
   createdAt: z.number().int().positive(),
+  binanceSync: z.boolean().optional(),
 });
 
 const v3ExpenseCategorySchema = z.object({

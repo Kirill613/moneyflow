@@ -2,6 +2,7 @@ import { Decimal } from "decimal.js";
 import { DateTime } from "luxon";
 import { useEffect } from "react";
 
+import { useAccountsStore } from "@entities/account";
 import { useCurrencyConversionStore } from "@entities/currency-conversion";
 
 import { Button } from "@shared/ui/buttons";
@@ -28,7 +29,26 @@ export const BinanceHoldingsSection = () => {
     loadCredentials,
     fetchHoldings,
   } = useBinanceStore();
-  const { rates } = useCurrencyConversionStore();
+  const { rates, currencyCodes } = useCurrencyConversionStore();
+  const { accounts, createAccount } = useAccountsStore();
+  const syncedAccount = Object.values(accounts).find(
+    (account) => account.binanceSync,
+  );
+  const usdCurrencyId = Object.entries(currencyCodes).find(
+    ([, code]) => code === "USD",
+  )?.[0];
+  const onCreateAccount = async () => {
+    if (!usdCurrencyId) return;
+    await createAccount({
+      title: "Крипта",
+      color: "yellow",
+      icon: "bitcoin",
+      currencyId: usdCurrencyId,
+      initialBalance: "0",
+      binanceSync: true,
+    });
+    await fetchHoldings();
+  };
   const bynPerUsd = rates?.bynPerUnit.USD
     ? new Decimal(rates.bynPerUnit.USD)
     : null;
@@ -109,6 +129,21 @@ export const BinanceHoldingsSection = () => {
             " — похоже, api.binance.com недоступен из этой сети (VPN?)"}
         </p>
       )}
+      {holdings &&
+        (syncedAccount ? (
+          <p className="text-xs text-subtext0">
+            Сумма подтягивается в счёт «{syncedAccount.title}» на балансах.
+          </p>
+        ) : usdCurrencyId ? (
+          <Button size="sm" onClick={onCreateAccount}>
+            Добавить счёт «Крипта» в балансы
+          </Button>
+        ) : (
+          <p className="text-xs text-subtext0">
+            Чтобы добавить счёт в балансы, назначь валюте с долларами код USD в
+            настройках.
+          </p>
+        ))}
       {holdings && (
         <>
           <div className="rounded bg-surface0 p-4 flex justify-between gap-3">
