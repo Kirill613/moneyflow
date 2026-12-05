@@ -116,7 +116,7 @@ export const RatesPage = () => {
         date={rates ? DateTime.fromISO(rates.date).toFormat("dd.MM.yyyy") : "—"}
         button={
           <Button
-            size="sm"
+            size="xs"
             variant="outlined"
             onClick={() => refreshRates()}
             disabled={isRefreshingRates}
@@ -156,7 +156,7 @@ export const RatesPage = () => {
         )}
       </div>
 
-      <div className="mt-3">
+      <div className="mt-1">
         <SourceRow
           label="Binance"
           date={
@@ -166,7 +166,7 @@ export const RatesPage = () => {
           }
           button={
             <Button
-              size="sm"
+              size="xs"
               variant="outlined"
               onClick={refreshBinance}
               disabled={binanceBusy}

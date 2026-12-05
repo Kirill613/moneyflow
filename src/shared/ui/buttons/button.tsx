@@ -1,7 +1,7 @@
 import { ButtonHTMLAttributes } from "react";
 import { twMerge } from "tailwind-merge";
 
-type ButtonSize = "sm" | "md" | "lg";
+type ButtonSize = "xs" | "sm" | "md" | "lg";
 type ButtonVariant = "solid" | "outlined" | "outlinedRed" | "outlinedOverlay1";
 type VariantToClassNameFunction = (disabled: boolean) => string;
 
@@ -11,6 +11,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const sizeToClassName: Record<ButtonSize, string> = {
+  xs: "py-0.5 px-2 text-[11px] font-bold outline-1 -outline-offset-1",
   sm: "py-2 px-3 text-xs font-bold outline-1 -outline-offset-1",
   md: "py-3 px-4 gap-2.5 text-sm font-bold outline-2 -outline-offset-2",
   lg: "py-3.5 px-5 text-base-size font-bold outline-2 -outline-offset-2",
