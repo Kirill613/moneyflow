@@ -14,7 +14,6 @@ import { useBinanceStore } from "../model/store";
 import { BinanceAssetRow } from "./binance-asset-row";
 import { BinancePnl } from "./binance-pnl";
 import { BinancePortfolioTrend } from "./binance-portfolio-trend";
-import { UsdUsdtCard } from "./usd-usdt-card";
 
 // Holdings worth less than this (in USD) are folded into one "dust" line.
 const DUST_USD = 1;
@@ -168,7 +167,6 @@ export const BinanceHoldingsSection = () => {
       {holdings && (
         <>
           <BinancePnl cryptoAccountId={syncedAccount?.id} valueUsd={totalUsd} />
-          <UsdUsdtCard />
           {visible.length === 0 && (
             <p className="text-sm text-subtext0">Балансов нет.</p>
           )}

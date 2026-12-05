@@ -82,8 +82,6 @@ export const TrendPanel = ({ code, source }: TrendPanelProps) => {
       <p className="text-[11px] text-subtext0">
         {source === "binance"
           ? "Цена в долларах по дневным свечам Binance."
-          : source === "usd-usdt"
-          ? "Сколько USDT за 1 доллар (пара USDT/USD на Binance)."
           : "Официальный курс НБРБ за 1 единицу, в BYN."}
       </p>
     </div>

@@ -4,7 +4,6 @@ import { create } from "zustand";
 import {
   RatePoint,
   fetchBinanceHistory,
-  fetchBinanceSymbolHistory,
   fetchNbrbHistory,
 } from "@shared/api/rate-history-api";
 
@@ -12,14 +11,13 @@ import { isCryptoCurrencyCode } from "./models";
 
 // Crypto trends are quoted in USD (Binance native); fiat ones in BYN (NBRB).
 // USDT follows the NBRB dollar since it is treated as 1 USD.
-// "usd-usdt": how many USDT one dollar buys (inverted USDT/USD pair)
-export type HistorySource = "binance" | "nbrb" | "usd-usdt";
+export type HistorySource = "binance" | "nbrb";
 
 export const historySource = (code: string): HistorySource =>
   isCryptoCurrencyCode(code) && code !== "USDT" ? "binance" : "nbrb";
 
 export const historyUnit = (code: string, source = historySource(code)) =>
-  source === "binance" ? "$" : source === "usd-usdt" ? "USDT" : "BYN";
+  source === "binance" ? "$" : "BYN";
 
 const STALE_MS = 15 * 60_000;
 
@@ -44,12 +42,7 @@ async function load(code: string, days: number, source: HistorySource) {
   set({ points: current?.points ?? null, error: null, loadedAt: Date.now() });
   try {
     const points =
-      source === "usd-usdt"
-        ? (await fetchBinanceSymbolHistory("USDTUSD", days)).map((point) => ({
-            time: point.time,
-            value: point.value ? 1 / point.value : 0,
-          }))
-        : source === "binance"
+      source === "binance"
         ? await fetchBinanceHistory(code, days)
         : await fetchNbrbHistory(code === "USDT" ? "USD" : code, days);
     set({ points, error: null, loadedAt: Date.now() });
