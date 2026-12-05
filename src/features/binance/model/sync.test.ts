@@ -48,4 +48,10 @@ describe("binance account sync", () => {
       getSyncedInitialBalance(new Decimal("1"), "EUR", { USD: "3" }, "0", 2),
     ).toBe(null);
   });
+
+  it("needs no rates for USD and USDT accounts", () => {
+    expect(
+      getSyncedInitialBalance(new Decimal("508.9"), "USDT", {}, "0", 2),
+    ).toBe("508.90");
+  });
 });

@@ -3,6 +3,7 @@ import { DateTime } from "luxon";
 import { useEffect } from "react";
 
 import { useAccountsStore } from "@entities/account";
+import { useCurrenciesStore } from "@entities/currency";
 import { useCurrencyConversionStore } from "@entities/currency-conversion";
 
 import { Button } from "@shared/ui/buttons";
@@ -29,22 +30,59 @@ export const BinanceHoldingsSection = () => {
     loadCredentials,
     fetchHoldings,
   } = useBinanceStore();
-  const { rates, currencyCodes } = useCurrencyConversionStore();
-  const { accounts, createAccount } = useAccountsStore();
+  const { rates, currencyCodes, setCurrencyCode } =
+    useCurrencyConversionStore();
+  const { accounts, createAccount, updateAccount } = useAccountsStore();
+  const { createCurrency } = useCurrenciesStore();
   const syncedAccount = Object.values(accounts).find(
     (account) => account.binanceSync,
   );
-  const usdCurrencyId = Object.entries(currencyCodes).find(
-    ([, code]) => code === "USD",
-  )?.[0];
+  const syncedInOwnCurrency =
+    syncedAccount !== undefined &&
+    currencyCodes[syncedAccount.currencyId] === "USDT";
+
+  // The crypto account lives in its own USDT currency so it gets a separate
+  // line on the Currencies tab; USDT converts as 1 USD via the Binance rates.
+  const ensureUsdtCurrencyId = async (): Promise<string> => {
+    const existing = Object.entries(currencyCodes).find(
+      ([currencyId, code]) =>
+        code === "USDT" &&
+        useCurrenciesStore.getState().currencies.currencies[currencyId],
+    );
+    if (existing) return existing[0];
+    await createCurrency({
+      symbol: "USDT",
+      symbolPosition: "right",
+      color: "yellow",
+      hasSpaceBetweenAmountAndSymbol: true,
+      precision: 2,
+    });
+    const { order } = useCurrenciesStore.getState().currencies;
+    const currencyId = order[order.length - 1];
+    await setCurrencyCode(currencyId, "USDT");
+    return currencyId;
+  };
+
   const onCreateAccount = async () => {
-    if (!usdCurrencyId) return;
     await createAccount({
       title: "Крипта",
       color: "yellow",
       icon: "bitcoin",
-      currencyId: usdCurrencyId,
+      currencyId: await ensureUsdtCurrencyId(),
       initialBalance: "0",
+      binanceSync: true,
+    });
+    await fetchHoldings();
+  };
+
+  const onMoveToOwnCurrency = async () => {
+    if (!syncedAccount) return;
+    await updateAccount(syncedAccount.id, {
+      title: syncedAccount.title,
+      color: syncedAccount.color,
+      icon: syncedAccount.icon,
+      initialBalance: syncedAccount.initialBalance,
+      currencyId: await ensureUsdtCurrencyId(),
       binanceSync: true,
     });
     await fetchHoldings();
@@ -130,18 +168,20 @@ export const BinanceHoldingsSection = () => {
         </p>
       )}
       {syncedAccount ? (
-        <p className="text-xs text-subtext0">
-          Сумма подтягивается в счёт «{syncedAccount.title}» на балансах.
-        </p>
-      ) : usdCurrencyId ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-xs text-subtext0">
+            Сумма подтягивается в счёт «{syncedAccount.title}» на балансах.
+          </p>
+          {!syncedInOwnCurrency && (
+            <Button size="sm" variant="outlined" onClick={onMoveToOwnCurrency}>
+              Показывать отдельно в Currencies (USDT)
+            </Button>
+          )}
+        </div>
+      ) : (
         <Button size="sm" onClick={onCreateAccount}>
           Добавить счёт «Крипта» в балансы
         </Button>
-      ) : (
-        <p className="text-xs text-subtext0">
-          Чтобы добавить счёт в балансы, назначь валюте с долларами код USD в
-          настройках.
-        </p>
       )}
       {holdings && (
         <>

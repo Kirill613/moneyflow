@@ -29,12 +29,16 @@ export function getSyncedInitialBalance(
   if (!accountCurrencyCode) {
     return null;
   }
-  const target = convertAmount(
-    totalUsd.toString(),
-    "USD",
-    accountCurrencyCode,
-    bynPerUnit,
-  );
+  // USDT is treated as 1 USD everywhere, so these need no exchange rate
+  const target =
+    accountCurrencyCode === "USD" || accountCurrencyCode === "USDT"
+      ? totalUsd
+      : convertAmount(
+          totalUsd.toString(),
+          "USD",
+          accountCurrencyCode,
+          bynPerUnit,
+        );
   if (target === null) {
     return null;
   }
