@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import {
   Navigate,
   RouterProvider,
@@ -32,9 +33,9 @@ import { TransactionsPage } from "@pages/transactions";
 import { TransferOverviewPage } from "@pages/transfer-overview";
 
 import { useTextSize } from "@features/appearance";
-import { NotificationsScheduler } from "@features/notifications";
 
 import { BackButtonContextProvider } from "@shared/lib/back-button-context";
+import { cancelAllNotifications } from "@shared/lib/notifications";
 
 import { BinanceAccountSync } from "./binance-account-sync";
 import { useLoadState } from "./hooks/use-load-state";
@@ -139,6 +140,12 @@ const router = createBrowserRouter([
 
 export const App = () => {
   const loaded = useLoadState();
+
+  // Daily reminders are turned off (their settings block was removed);
+  // clear any that an older version already scheduled.
+  useEffect(() => {
+    cancelAllNotifications();
+  }, []);
   useTextSize();
 
   if (!loaded) {
@@ -150,7 +157,6 @@ export const App = () => {
   return (
     <BackButtonContextProvider>
       <RouterProvider router={router} />
-      <NotificationsScheduler />
       <BinanceAccountSync />
     </BackButtonContextProvider>
   );

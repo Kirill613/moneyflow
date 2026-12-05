@@ -10,7 +10,6 @@ import {
   CurrencyCodesSettingCard,
   CurrencyRatesSettingCard,
 } from "@features/currency-codes";
-import { NotificationsSettingCardGroup } from "@features/notifications";
 
 import {
   AboutUsSettingCardGroup,
@@ -35,7 +34,6 @@ export const SettingsPage = () => {
         </SettingCardGroup>
         <StatisticsSettingCardGroup />
         <BackupSettingCardGroup />
-        <NotificationsSettingCardGroup />
         <AppearanceSettingCardGroup />
         <AboutUsSettingCardGroup />
       </main>
