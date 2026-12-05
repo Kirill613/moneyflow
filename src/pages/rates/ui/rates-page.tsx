@@ -128,10 +128,6 @@ export const RatesPage = () => {
           );
         })}
       </div>
-      <p className="text-xs text-subtext0">
-        Курс за 1 единицу валюты. Криптовалюты считаются через USDT ≈ USD по
-        курсу НБРБ.
-      </p>
       <BinanceHoldingsSection />
     </PageLayout>
   );

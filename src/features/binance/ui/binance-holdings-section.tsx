@@ -24,7 +24,6 @@ export const BinanceHoldingsSection = () => {
     holdings,
     usdtPrices,
     updatedAt,
-    isLoading,
     error,
     loadCredentials,
     fetchHoldings,
@@ -150,14 +149,6 @@ export const BinanceHoldingsSection = () => {
               : "Spot + Funding"}
           </span>
         </div>
-        <Button
-          size="sm"
-          variant="outlined"
-          onClick={() => fetchHoldings()}
-          disabled={isLoading}
-        >
-          {isLoading ? "Загружаю…" : "Обновить"}
-        </Button>
       </div>
       {error && (
         <p className="text-xs text-red">
@@ -167,16 +158,11 @@ export const BinanceHoldingsSection = () => {
         </p>
       )}
       {syncedAccount ? (
-        <div className="flex flex-col gap-2">
-          <p className="text-xs text-subtext0">
-            Сумма подтягивается в счёт «{syncedAccount.title}» на балансах.
-          </p>
-          {!syncedInOwnCurrency && (
-            <Button size="sm" variant="outlined" onClick={onMoveToOwnCurrency}>
-              Показывать отдельно в Currencies (USDT)
-            </Button>
-          )}
-        </div>
+        !syncedInOwnCurrency && (
+          <Button size="sm" variant="outlined" onClick={onMoveToOwnCurrency}>
+            Показывать отдельно в Currencies (USDT)
+          </Button>
+        )
       ) : (
         <Button size="sm" onClick={onCreateAccount}>
           Добавить счёт «Крипта» в балансы
@@ -184,27 +170,7 @@ export const BinanceHoldingsSection = () => {
       )}
       {holdings && (
         <>
-          <div className="rounded bg-surface0 p-4 flex justify-between gap-3">
-            <span className="text-sm text-subtext0">Итого</span>
-            <div className="flex flex-col items-end">
-              <span className="font-bold">
-                {bynPerUsd
-                  ? `${totalUsd.mul(bynPerUsd).toFixed(2)} BYN`
-                  : `$${totalUsd.toFixed(2)}`}
-              </span>
-              {bynPerUsd && (
-                <span className="text-xs text-subtext0">
-                  ≈ ${totalUsd.toFixed(2)}
-                </span>
-              )}
-            </div>
-          </div>
-          {syncedAccount && (
-            <BinancePnl
-              cryptoAccountId={syncedAccount.id}
-              valueUsd={totalUsd}
-            />
-          )}
+          <BinancePnl cryptoAccountId={syncedAccount?.id} valueUsd={totalUsd} />
           <BinancePortfolioTrend
             holdings={holdings}
             usdtPrices={usdtPrices}
