@@ -34,11 +34,13 @@ const Cell = ({
     )}
   >
     <span className="text-[11px] text-subtext0">{label}</span>
-    <span className={twMerge("text-sm font-bold truncate", className)}>
+    <span className={twMerge("text-sm font-bold whitespace-nowrap", className)}>
       {main}
     </span>
     {secondary && (
-      <span className="text-[11px] text-subtext0">≈ {secondary}</span>
+      <span className="text-[11px] text-subtext0 whitespace-nowrap">
+        ≈ {secondary}
+      </span>
     )}
   </div>
 );
@@ -83,9 +85,9 @@ export const BinancePnl = ({ cryptoAccountId, valueUsd }: BinancePnlProps) => {
   if (!pnl) {
     return (
       <div className="rounded bg-surface0 px-4 py-3 flex items-center justify-between gap-3">
-        <span className="text-xs text-subtext0">
+        <span className="text-xs text-subtext0 min-w-0 flex-1 pr-2">
           {cryptoAccountId
-            ? "Покупки записывай переводом «Карта → Крипта» — появится прибыль"
+            ? "Покупки записывай переводом на «Крипту» — появится прибыль"
             : "Стоимость монет"}
         </span>
         {value}

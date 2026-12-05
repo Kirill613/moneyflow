@@ -4,7 +4,7 @@ import { useEffect } from "react";
 
 import { Header } from "@widgets/header";
 
-import { BinanceHoldingsSection } from "@features/binance";
+import { BinanceHoldingsSection, useBinanceStore } from "@features/binance";
 
 import { useCurrenciesStore } from "@entities/currency";
 import {
@@ -61,6 +61,11 @@ export const RatesPage = () => {
   }, []);
 
   const usdRate = bynPerUnit.USD ? new Decimal(bynPerUnit.USD) : null;
+  const {
+    hasCredentials: hasBinanceKey,
+    isLoading: isLoadingHoldings,
+    fetchHoldings,
+  } = useBinanceStore();
 
   return (
     <PageLayout className="pb-32 text-text">
@@ -71,25 +76,27 @@ export const RatesPage = () => {
             НБРБ:{" "}
             {rates ? DateTime.fromISO(rates.date).toFormat("dd.MM.yyyy") : "—"}
           </span>
-          {hasCrypto && (
-            <span>
-              Binance:{" "}
-              {rates?.cryptoUpdatedAt
-                ? DateTime.fromISO(rates.cryptoUpdatedAt).toFormat(
-                    "dd.MM HH:mm",
-                  )
-                : "—"}
-            </span>
+        </div>
+        <div className="flex gap-2 shrink-0">
+          <Button
+            size="sm"
+            variant="outlined"
+            onClick={() => refreshRates()}
+            disabled={isRefreshingRates}
+          >
+            {isRefreshingRates ? "Обновляю…" : "Обновить"}
+          </Button>
+          {hasBinanceKey && (
+            <Button
+              size="sm"
+              variant="outlined"
+              onClick={() => fetchHoldings()}
+              disabled={isLoadingHoldings}
+            >
+              {isLoadingHoldings ? "Binance…" : "Обновить Binance"}
+            </Button>
           )}
         </div>
-        <Button
-          size="sm"
-          variant="outlined"
-          onClick={() => refreshRates()}
-          disabled={isRefreshingRates}
-        >
-          {isRefreshingRates ? "Обновляю…" : "Обновить"}
-        </Button>
       </div>
       {refreshError && (
         <p className="text-xs text-red">Не удалось обновить: {refreshError}</p>

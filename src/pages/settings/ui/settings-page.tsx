@@ -2,14 +2,8 @@ import { Header } from "@widgets/header";
 
 import { AppearanceSettingCardGroup } from "@features/appearance";
 import { BackupSettingCardGroup } from "@features/backup";
-import {
-  BinanceRefreshSettingCard,
-  BinanceSettingCard,
-} from "@features/binance";
-import {
-  CurrencyCodesSettingCard,
-  CurrencyRatesSettingCard,
-} from "@features/currency-codes";
+import { BinanceSettingCard } from "@features/binance";
+import { CurrencyCodesSettingCard } from "@features/currency-codes";
 
 import {
   AboutUsSettingCardGroup,
@@ -28,8 +22,6 @@ export const SettingsPage = () => {
         <SettingCardGroup title="Management">
           <CategoriesSettingCard />
           <CurrencyCodesSettingCard />
-          <CurrencyRatesSettingCard />
-          <BinanceRefreshSettingCard />
           <BinanceSettingCard />
         </SettingCardGroup>
         <StatisticsSettingCardGroup />
