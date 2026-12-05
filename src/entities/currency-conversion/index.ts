@@ -14,3 +14,11 @@ export {
   convertAmount,
   type BynPerUnit,
 } from "./lib/convert";
+export {
+  changePercent,
+  historySource,
+  historyUnit,
+  useRateHistory,
+  type HistorySource,
+} from "./model/history";
+export { ChangeLabel, TrendPanel } from "./ui/trend-panel";

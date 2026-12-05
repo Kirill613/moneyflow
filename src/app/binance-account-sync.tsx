@@ -69,9 +69,12 @@ export const BinanceAccountSync = () => {
         });
       }
     }
-    // re-sync only when fresh holdings arrive
+    // Re-sync on fresh holdings and also whenever the account's own
+    // transactions change: a transfer into the crypto account must not add
+    // on top of the Binance total. Writing the same value again is skipped,
+    // so the accounts update this triggers settles immediately.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [updatedAt]);
+  }, [updatedAt, transactions, accounts, rates]);
 
   return null;
 };

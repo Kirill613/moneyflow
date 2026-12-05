@@ -11,16 +11,12 @@ import { Link } from "@shared/ui/links";
 
 import { useBinanceStore } from "../model/store";
 
+import { BinanceAssetRow } from "./binance-asset-row";
 import { BinancePnl } from "./binance-pnl";
 import { BinancePortfolioTrend } from "./binance-portfolio-trend";
 
 // Holdings worth less than this (in USD) are folded into one "dust" line.
 const DUST_USD = 1;
-
-const formatAmount = (value: Decimal) =>
-  value.gte(1)
-    ? value.toFixed(4).replace(/\.?0+$/, "")
-    : value.toSignificantDigits(4).toString();
 
 export const BinanceHoldingsSection = () => {
   const {
@@ -218,31 +214,13 @@ export const BinanceHoldingsSection = () => {
             <p className="text-sm text-subtext0">Балансов нет.</p>
           )}
           {visible.map((row) => (
-            <div
+            <BinanceAssetRow
               key={row.asset}
-              className="flex items-center justify-between gap-3 rounded bg-surface0 p-4"
-            >
-              <div className="flex flex-col">
-                <span className="font-bold">{row.asset}</span>
-                <span className="text-xs text-subtext0">
-                  {formatAmount(row.amount)}
-                </span>
-              </div>
-              <div className="flex flex-col items-end">
-                <span className="font-bold">
-                  {row.usd === null
-                    ? "нет цены"
-                    : bynPerUsd
-                    ? `${row.usd.mul(bynPerUsd).toFixed(2)} BYN`
-                    : `$${row.usd.toFixed(2)}`}
-                </span>
-                {row.usd !== null && bynPerUsd && (
-                  <span className="text-xs text-subtext0">
-                    ≈ ${row.usd.toFixed(2)}
-                  </span>
-                )}
-              </div>
-            </div>
+              asset={row.asset}
+              amount={row.amount}
+              usd={row.usd}
+              bynPerUsd={bynPerUsd}
+            />
           ))}
           {dust.length > 0 && (
             <p className="text-xs text-subtext0">

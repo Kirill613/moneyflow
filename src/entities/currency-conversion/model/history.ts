@@ -1,18 +1,23 @@
 import { useEffect, useState } from "react";
 import { create } from "zustand";
 
-import { isCryptoCurrencyCode } from "@entities/currency-conversion";
-
 import {
   RatePoint,
   fetchBinanceHistory,
   fetchNbrbHistory,
 } from "@shared/api/rate-history-api";
 
+import { isCryptoCurrencyCode } from "./models";
+
 // Crypto trends are quoted in USD (Binance native); fiat ones in BYN (NBRB).
 // USDT follows the NBRB dollar since it is treated as 1 USD.
-export const historyUnit = (code: string) =>
-  isCryptoCurrencyCode(code) && code !== "USDT" ? "$" : "BYN";
+export type HistorySource = "binance" | "nbrb";
+
+export const historySource = (code: string): HistorySource =>
+  isCryptoCurrencyCode(code) && code !== "USDT" ? "binance" : "nbrb";
+
+export const historyUnit = (code: string, source = historySource(code)) =>
+  source === "binance" ? "$" : "BYN";
 
 const STALE_MS = 15 * 60_000;
 
@@ -26,8 +31,8 @@ const useHistoryStore = create<{ entries: Record<string, Entry> }>(() => ({
   entries: {},
 }));
 
-async function load(code: string, days: number) {
-  const key = `${code}:${days}`;
+async function load(code: string, days: number, source: HistorySource) {
+  const key = `${source}:${code}:${days}`;
   const current = useHistoryStore.getState().entries[key];
   if (current && Date.now() - current.loadedAt < STALE_MS) return;
   const set = (entry: Entry) =>
@@ -37,7 +42,7 @@ async function load(code: string, days: number) {
   set({ points: current?.points ?? null, error: null, loadedAt: Date.now() });
   try {
     const points =
-      historyUnit(code) === "$"
+      source === "binance"
         ? await fetchBinanceHistory(code, days)
         : await fetchNbrbHistory(code === "USDT" ? "USD" : code, days);
     set({ points, error: null, loadedAt: Date.now() });
@@ -50,12 +55,19 @@ async function load(code: string, days: number) {
   }
 }
 
-export const useRateHistory = (code: string, days: number, enabled = true) => {
-  const entry = useHistoryStore((state) => state.entries[`${code}:${days}`]);
+export const useRateHistory = (
+  code: string,
+  days: number,
+  enabled = true,
+  source: HistorySource = historySource(code),
+) => {
+  const entry = useHistoryStore(
+    (state) => state.entries[`${source}:${code}:${days}`],
+  );
   const [, force] = useState(0);
   useEffect(() => {
-    if (enabled) load(code, days).then(() => force((n) => n + 1));
-  }, [code, days, enabled]);
+    if (enabled) load(code, days, source).then(() => force((n) => n + 1));
+  }, [code, days, enabled, source]);
   return entry ?? { points: null, error: null, loadedAt: 0 };
 };
 
