@@ -16,14 +16,10 @@ import { Button } from "@shared/ui/buttons";
 import { PageLayout } from "@shared/ui/layouts";
 import { Link } from "@shared/ui/links";
 
+import { RateCard } from "./rate-card";
+
 // Crypto quotes move constantly; refresh them when older than this.
 const CRYPTO_STALE_MINUTES = 10;
-
-const formatRate = (value: Decimal) => {
-  if (value.gte(1000)) return value.toFixed(0);
-  if (value.gte(1)) return value.toFixed(4).replace(/\.?0+$/, "");
-  return value.toSignificantDigits(4).toString();
-};
 
 export const RatesPage = () => {
   const {
@@ -120,32 +116,15 @@ export const RatesPage = () => {
             return null;
           }
           const rate = bynPerUnit[code] ? new Decimal(bynPerUnit[code]) : null;
-          const crypto = isCryptoCurrencyCode(code);
           return (
-            <div
+            <RateCard
               key={currency.id}
-              className="flex items-center justify-between gap-3 rounded bg-surface0 p-4"
-            >
-              <div className="flex flex-col">
-                <span className="font-bold">{code}</span>
-                <span className="text-xs text-subtext0">
-                  {currency.symbol.trim() !== code
-                    ? `${currency.symbol} · `
-                    : ""}
-                  {crypto ? "Binance" : "НБРБ"}
-                </span>
-              </div>
-              <div className="flex flex-col items-end">
-                <span className="font-bold">
-                  {rate ? `${formatRate(rate)} BYN` : "нет курса"}
-                </span>
-                {rate && usdRate && code !== "USD" && (
-                  <span className="text-xs text-subtext0">
-                    ≈ ${formatRate(rate.div(usdRate))}
-                  </span>
-                )}
-              </div>
-            </div>
+              code={code}
+              symbol={currency.symbol}
+              source={isCryptoCurrencyCode(code) ? "Binance" : "НБРБ"}
+              rate={rate}
+              usdRate={usdRate}
+            />
           );
         })}
       </div>
