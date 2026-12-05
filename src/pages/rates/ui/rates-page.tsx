@@ -1,6 +1,6 @@
 import { Decimal } from "decimal.js";
 import { DateTime } from "luxon";
-import { useEffect } from "react";
+import { ReactNode, useEffect } from "react";
 
 import { Header } from "@widgets/header";
 
@@ -20,6 +20,25 @@ import { RateCard } from "./rate-card";
 
 // Crypto quotes move constantly; refresh them when older than this.
 const CRYPTO_STALE_MINUTES = 10;
+// Always shown in the Binance section, plus any crypto the user holds.
+const DEFAULT_CRYPTO = ["BTC", "ETH"];
+
+const SourceRow = ({
+  label,
+  date,
+  button,
+}: {
+  label: string;
+  date: string;
+  button: ReactNode;
+}) => (
+  <div className="flex items-center justify-between gap-3">
+    <span className="text-xs text-subtext0">
+      {label}: {date}
+    </span>
+    {button}
+  </div>
+);
 
 export const RatesPage = () => {
   const {
@@ -32,17 +51,37 @@ export const RatesPage = () => {
     refreshError,
     refreshRates,
   } = useCurrencyConversionStore();
+  const {
+    hasCredentials,
+    updatedAt: holdingsUpdatedAt,
+    isLoading: isLoadingHoldings,
+    fetchHoldings,
+  } = useBinanceStore();
 
   const bynPerUnit = rates?.bynPerUnit ?? {};
+  const usdRate = bynPerUnit.USD ? new Decimal(bynPerUnit.USD) : null;
   const assigned = order
     .map((currencyId) => ({
       currency: currencies[currencyId],
       code: currencyCodes[currencyId],
     }))
     .filter(({ currency }) => currency !== undefined);
-  const hasCrypto = assigned.some(
-    ({ code }) => code && isCryptoCurrencyCode(code),
+  const fiat = assigned.filter(
+    ({ code }) => !code || (code !== "BYN" && !isCryptoCurrencyCode(code)),
   );
+  // USDT is pegged to the dollar, so it gets no card of its own
+  const crypto = [
+    ...DEFAULT_CRYPTO,
+    ...assigned
+      .map(({ code }) => code)
+      .filter(
+        (code): code is string =>
+          !!code &&
+          isCryptoCurrencyCode(code) &&
+          code !== "USDT" &&
+          !DEFAULT_CRYPTO.includes(code),
+      ),
+  ].filter((code, index, all) => all.indexOf(code) === index);
 
   useEffect(() => {
     const today = DateTime.now().toFormat("yyyy-MM-dd");
@@ -52,7 +91,7 @@ export const RatesPage = () => {
       : Infinity;
     if (
       !isRefreshingRates &&
-      (rates?.date !== today || (hasCrypto && cryptoAge > CRYPTO_STALE_MINUTES))
+      (rates?.date !== today || cryptoAge > CRYPTO_STALE_MINUTES)
     ) {
       refreshRates();
     }
@@ -60,24 +99,22 @@ export const RatesPage = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const usdRate = bynPerUnit.USD ? new Decimal(bynPerUnit.USD) : null;
-  const {
-    hasCredentials: hasBinanceKey,
-    isLoading: isLoadingHoldings,
-    fetchHoldings,
-  } = useBinanceStore();
+  const binanceTime = holdingsUpdatedAt ?? rates?.cryptoUpdatedAt;
+  const refreshBinance = () =>
+    Promise.all([
+      refreshRates(),
+      hasCredentials ? fetchHoldings() : Promise.resolve(),
+    ]);
+  const binanceBusy = isRefreshingRates || isLoadingHoldings;
 
   return (
     <PageLayout className="pb-32 text-text">
       <Header title="Курсы" />
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-col text-xs text-subtext0">
-          <span>
-            НБРБ:{" "}
-            {rates ? DateTime.fromISO(rates.date).toFormat("dd.MM.yyyy") : "—"}
-          </span>
-        </div>
-        <div className="flex gap-2 shrink-0">
+
+      <SourceRow
+        label="НБРБ"
+        date={rates ? DateTime.fromISO(rates.date).toFormat("dd.MM.yyyy") : "—"}
+        button={
           <Button
             size="sm"
             variant="outlined"
@@ -86,55 +123,71 @@ export const RatesPage = () => {
           >
             {isRefreshingRates ? "Обновляю…" : "Обновить"}
           </Button>
-          {hasBinanceKey && (
-            <Button
-              size="sm"
-              variant="outlined"
-              onClick={() => fetchHoldings()}
-              disabled={isLoadingHoldings}
-            >
-              {isLoadingHoldings ? "Binance…" : "Обновить Binance"}
-            </Button>
-          )}
-        </div>
-      </div>
+        }
+      />
       {refreshError && (
         <p className="text-xs text-red">Не удалось обновить: {refreshError}</p>
       )}
       <div className="flex flex-col gap-3">
-        {assigned.map(({ currency, code }) => {
-          if (!code) {
-            return (
-              <div key={currency.id} className="rounded bg-surface0 p-4">
-                <div className="flex justify-between gap-3">
-                  <span className="font-bold">{currency.symbol}</span>
-                  <span className="text-sm text-subtext0">нет кода</span>
-                </div>
-                <Link
-                  to="/currency-codes"
-                  className="text-xs text-lavender mt-1 block"
-                >
-                  Назначить код в настройках →
-                </Link>
+        {fiat.map(({ currency, code }) =>
+          !code ? (
+            <div key={currency.id} className="rounded bg-surface0 p-4">
+              <div className="flex justify-between gap-3">
+                <span className="font-bold">{currency.symbol}</span>
+                <span className="text-sm text-subtext0">нет кода</span>
               </div>
-            );
-          }
-          // USDT lives in the Binance block as the USD/USDT chart
-          if (code === "BYN" || code === "USDT") {
-            return null;
-          }
-          const rate = bynPerUnit[code] ? new Decimal(bynPerUnit[code]) : null;
-          return (
+              <Link
+                to="/currency-codes"
+                className="text-xs text-lavender mt-1 block"
+              >
+                Назначить код в настройках →
+              </Link>
+            </div>
+          ) : (
             <RateCard
               key={currency.id}
               code={code}
               symbol={currency.symbol}
-              source={isCryptoCurrencyCode(code) ? "Binance" : "НБРБ"}
-              rate={rate}
+              source="НБРБ"
+              rate={bynPerUnit[code] ? new Decimal(bynPerUnit[code]) : null}
               usdRate={usdRate}
             />
-          );
-        })}
+          ),
+        )}
+      </div>
+
+      <div className="mt-3">
+        <SourceRow
+          label="Binance"
+          date={
+            binanceTime
+              ? DateTime.fromISO(binanceTime).toFormat("dd.MM HH:mm")
+              : "—"
+          }
+          button={
+            <Button
+              size="sm"
+              variant="outlined"
+              onClick={refreshBinance}
+              disabled={binanceBusy}
+            >
+              {binanceBusy ? "Обновляю…" : "Обновить"}
+            </Button>
+          }
+        />
+      </div>
+      <div className="flex flex-col gap-3">
+        {crypto.map((code) => (
+          <RateCard
+            key={code}
+            code={code}
+            symbol={code}
+            source="Binance"
+            rate={bynPerUnit[code] ? new Decimal(bynPerUnit[code]) : null}
+            usdRate={usdRate}
+            usdBelow
+          />
+        ))}
       </div>
       <BinanceHoldingsSection />
     </PageLayout>

@@ -1,5 +1,4 @@
 import { Decimal } from "decimal.js";
-import { DateTime } from "luxon";
 import { useEffect } from "react";
 
 import { useAccountsStore } from "@entities/account";
@@ -138,14 +137,6 @@ export const BinanceHoldingsSection = () => {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex flex-col text-xs text-subtext0 mt-2">
-        <span>
-          Binance:{" "}
-          {updatedAt
-            ? DateTime.fromISO(updatedAt).toFormat("dd.MM HH:mm")
-            : "—"}
-        </span>
-      </div>
       {error && (
         <p className="text-xs text-red">
           Binance: {error}

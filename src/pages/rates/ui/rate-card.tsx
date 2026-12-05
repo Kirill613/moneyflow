@@ -23,6 +23,8 @@ interface RateCardProps {
   source: string;
   rate: Decimal | null;
   usdRate: Decimal | null;
+  // crypto layout: "≈ $" under the BYN price, the 30d change on the left
+  usdBelow?: boolean;
 }
 
 export const RateCard = ({
@@ -31,6 +33,7 @@ export const RateCard = ({
   source,
   rate,
   usdRate,
+  usdBelow = false,
 }: RateCardProps) => {
   const [expanded, setExpanded] = useState(false);
   const month = useRateHistory(code, 30);
@@ -46,17 +49,28 @@ export const RateCard = ({
       >
         <div className="flex flex-col min-w-0">
           <span className="font-bold">{code}</span>
-          <span className="text-xs text-subtext0 truncate">
-            {symbol.trim() !== code ? `${symbol} · ` : ""}
-            {source}
-          </span>
+          {usdBelow ? (
+            <ChangeLabel value={change} period="30д" />
+          ) : (
+            <span className="text-xs text-subtext0 truncate">
+              {symbol.trim() !== code ? `${symbol} · ` : ""}
+              {source}
+            </span>
+          )}
         </div>
         <Sparkline points={month.points} />
         <div className="flex flex-col items-end shrink-0">
           <span className="font-bold">
             {rate ? `${formatRate(rate)} BYN` : "нет курса"}
           </span>
-          {change !== null ? (
+          {usdBelow ? (
+            rate &&
+            usdRate && (
+              <span className="text-xs text-subtext0">
+                ≈ ${formatRate(rate.div(usdRate))}
+              </span>
+            )
+          ) : change !== null ? (
             <ChangeLabel value={change} period="30д" />
           ) : (
             rate &&
