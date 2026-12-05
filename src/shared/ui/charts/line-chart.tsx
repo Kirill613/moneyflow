@@ -1,7 +1,10 @@
 import { DateTime } from "luxon";
 import { PointerEvent, useRef, useState } from "react";
 
-import { RatePoint } from "@shared/api/rate-history-api";
+export interface ChartPoint {
+  time: number;
+  value: number;
+}
 
 const H = 140;
 const PAD_Y = 10;
@@ -9,18 +12,20 @@ const PAD_Y = 10;
 const fmt = (value: number) =>
   value >= 1000
     ? value.toFixed(0)
+    : value >= 100
+    ? value.toFixed(2)
     : value >= 1
     ? value.toFixed(4).replace(/\.?0+$/, "")
     : value.toPrecision(4);
 
-interface RateChartProps {
-  points: RatePoint[];
+interface LineChartProps {
+  points: ChartPoint[];
   unit: string;
 }
 
 // Full trend chart: 2px line on a recessive min/max grid, with a crosshair
 // and tooltip following the finger/pointer.
-export const RateChart = ({ points, unit }: RateChartProps) => {
+export const LineChart = ({ points, unit }: LineChartProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const [hover, setHover] = useState<number | null>(null);
   const values = points.map((point) => point.value);
@@ -66,7 +71,7 @@ export const RateChart = ({ points, unit }: RateChartProps) => {
         onPointerDown={onMove}
         onPointerLeave={() => setHover(null)}
         role="img"
-        aria-label={`График курса: от ${fmt(values[0])} до ${fmt(
+        aria-label={`График: от ${fmt(values[0])} до ${fmt(
           values[values.length - 1],
         )} ${unit}`}
       >

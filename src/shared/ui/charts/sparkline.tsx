@@ -1,9 +1,9 @@
-import { RatePoint } from "@shared/api/rate-history-api";
+import type { ChartPoint } from "./line-chart";
 
 const W = 72;
 const H = 28;
 
-export const Sparkline = ({ points }: { points: RatePoint[] | null }) => {
+export const Sparkline = ({ points }: { points: ChartPoint[] | null }) => {
   if (!points || points.length < 2) {
     return <div style={{ width: W, height: H }} aria-hidden />;
   }

@@ -2,10 +2,9 @@ import { Decimal } from "decimal.js";
 import { useState } from "react";
 import { twMerge } from "tailwind-merge";
 
-import { changePercent, historyUnit, useRateHistory } from "../model/history";
+import { LineChart, Sparkline } from "@shared/ui/charts";
 
-import { RateChart } from "./rate-chart";
-import { Sparkline } from "./sparkline";
+import { changePercent, historyUnit, useRateHistory } from "../model/history";
 
 const PERIODS = [
   { days: 7, label: "7д" },
@@ -109,7 +108,7 @@ export const RateCard = ({
             )}
           </div>
           {selected.points && selected.points.length > 1 ? (
-            <RateChart points={selected.points} unit={unit} />
+            <LineChart points={selected.points} unit={unit} />
           ) : selected.error ? (
             <p className="text-xs text-red">
               Не удалось загрузить историю: {selected.error}
