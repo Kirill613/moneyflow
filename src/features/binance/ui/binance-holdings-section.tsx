@@ -129,21 +129,20 @@ export const BinanceHoldingsSection = () => {
             " — похоже, api.binance.com недоступен из этой сети (VPN?)"}
         </p>
       )}
-      {holdings &&
-        (syncedAccount ? (
-          <p className="text-xs text-subtext0">
-            Сумма подтягивается в счёт «{syncedAccount.title}» на балансах.
-          </p>
-        ) : usdCurrencyId ? (
-          <Button size="sm" onClick={onCreateAccount}>
-            Добавить счёт «Крипта» в балансы
-          </Button>
-        ) : (
-          <p className="text-xs text-subtext0">
-            Чтобы добавить счёт в балансы, назначь валюте с долларами код USD в
-            настройках.
-          </p>
-        ))}
+      {syncedAccount ? (
+        <p className="text-xs text-subtext0">
+          Сумма подтягивается в счёт «{syncedAccount.title}» на балансах.
+        </p>
+      ) : usdCurrencyId ? (
+        <Button size="sm" onClick={onCreateAccount}>
+          Добавить счёт «Крипта» в балансы
+        </Button>
+      ) : (
+        <p className="text-xs text-subtext0">
+          Чтобы добавить счёт в балансы, назначь валюте с долларами код USD в
+          настройках.
+        </p>
+      )}
       {holdings && (
         <>
           <div className="rounded bg-surface0 p-4 flex justify-between gap-3">
