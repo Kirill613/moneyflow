@@ -19,7 +19,7 @@ export const Toggle = ({
       checked={checked}
       onChange={onChange}
       className={twMerge(
-        "flex p-1 w-10 rounded-full transition ui-not-checked:bg-surface0 ui-checked:bg-surface1",
+        "flex shrink-0 p-1 w-10 rounded-full transition ui-not-checked:bg-surface0 ui-checked:bg-surface1",
         className,
       )}
     >

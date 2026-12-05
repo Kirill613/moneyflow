@@ -45,3 +45,22 @@ export function convertAmount(
   // amount -> BYN -> target currency
   return new Decimal(amount).mul(fromRate).div(toRate);
 }
+
+/**
+ * Turns Binance USDT prices into "BYN per 1 unit" entries for crypto codes,
+ * treating USDT as 1 USD and using the NBRB USD rate as the bridge. Returns
+ * an empty map when the USD rate is unknown.
+ */
+export function buildCryptoBynPerUnit(
+  usdtPrices: Record<string, string>,
+  bynPerUsd: string | undefined,
+): BynPerUnit {
+  if (bynPerUsd === undefined) {
+    return {};
+  }
+  const result: BynPerUnit = { USDT: new Decimal(bynPerUsd).toString() };
+  for (const [code, price] of Object.entries(usdtPrices)) {
+    result[code] = new Decimal(price).mul(bynPerUsd).toString();
+  }
+  return result;
+}

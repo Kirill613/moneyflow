@@ -3,6 +3,8 @@ export interface CachedRatesDTO {
   date: string;
   // ISO currency code -> amount of BYN per 1 unit of that currency.
   bynPerUnit: Record<string, string>;
+  // ISO timestamp of the last successful Binance crypto price fetch.
+  cryptoUpdatedAt?: string;
 }
 
 export interface CurrencyConversionDTO {

@@ -1,5 +1,27 @@
-// ISO 4217 codes the user can assign to their currencies. These are codes the
-// NBRB publishes an official rate for (plus BYN itself).
+// Crypto tickers priced from Binance against USDT; USDT itself counts as 1 USD.
+export const CRYPTO_CURRENCY_CODES = [
+  "BTC",
+  "ETH",
+  "USDT",
+  "USDC",
+  "TON",
+  "SOL",
+  "BNB",
+  "XRP",
+  "TRX",
+  "DOGE",
+  "LTC",
+] as const;
+
+export type CryptoCurrencyCode = (typeof CRYPTO_CURRENCY_CODES)[number];
+
+export const isCryptoCurrencyCode = (
+  code: string,
+): code is CryptoCurrencyCode =>
+  (CRYPTO_CURRENCY_CODES as readonly string[]).includes(code);
+
+// Codes the user can assign to their currencies: ISO 4217 codes the NBRB
+// publishes an official rate for (plus BYN itself), then crypto tickers.
 export const SUPPORTED_CURRENCY_CODES = [
   "BYN",
   "USD",
@@ -26,6 +48,7 @@ export const SUPPORTED_CURRENCY_CODES = [
   "BGN",
   "RON",
   "RSD",
+  ...CRYPTO_CURRENCY_CODES,
 ] as const;
 
 export type CurrencyCode = (typeof SUPPORTED_CURRENCY_CODES)[number];

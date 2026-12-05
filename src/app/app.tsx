@@ -21,6 +21,7 @@ import { ExpenseCategoryOverviewPage } from "@pages/expense-category-overview";
 import { ExpenseOverviewPage } from "@pages/expense-overview";
 import { IncomeCategoryOverviewPage } from "@pages/income-category-overview";
 import { IncomeOverviewPage } from "@pages/income-overview";
+import { RatesPage } from "@pages/rates";
 import { RootPage } from "@pages/root";
 import { RootLayoutPage } from "@pages/root-layout";
 import { SettingsPage } from "@pages/settings";
@@ -46,6 +47,7 @@ const router = createBrowserRouter([
           { path: "/transactions", element: <TransactionsPage /> },
           { path: "/statistics", element: <StatisticsPage /> },
           { path: "/balances", element: <BalancesPage /> },
+          { path: "/rates", element: <RatesPage /> },
           { path: "/debts", element: <DebtsPage /> },
           {
             path: "/settings",
