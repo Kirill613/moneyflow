@@ -14,6 +14,7 @@ import { useBinanceStore } from "../model/store";
 import { BinanceAssetRow } from "./binance-asset-row";
 import { BinancePnl } from "./binance-pnl";
 import { BinancePortfolioTrend } from "./binance-portfolio-trend";
+import { UsdUsdtCard } from "./usd-usdt-card";
 
 // Holdings worth less than this (in USD) are folded into one "dust" line.
 const DUST_USD = 1;
@@ -101,7 +102,7 @@ export const BinanceHoldingsSection = () => {
   if (!hasCredentials) {
     return (
       <div className="rounded bg-surface0 p-4 flex flex-col gap-2">
-        <span className="font-bold">Мой Binance</span>
+        <span className="font-bold">Binance</span>
         <span className="text-xs text-subtext0">
           Подключи ключ только на чтение — здесь появятся твои балансы.
         </span>
@@ -138,17 +139,13 @@ export const BinanceHoldingsSection = () => {
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex flex-col">
-          <span className="text-h2 text-text">Мой Binance</span>
-          <span className="text-xs text-subtext0">
-            {updatedAt
-              ? `Spot + Funding · ${DateTime.fromISO(updatedAt).toFormat(
-                  "dd.MM HH:mm",
-                )}`
-              : "Spot + Funding"}
-          </span>
-        </div>
+      <div className="flex flex-col text-xs text-subtext0 mt-2">
+        <span>
+          Binance:{" "}
+          {updatedAt
+            ? DateTime.fromISO(updatedAt).toFormat("dd.MM HH:mm")
+            : "—"}
+        </span>
       </div>
       {error && (
         <p className="text-xs text-red">
@@ -171,11 +168,7 @@ export const BinanceHoldingsSection = () => {
       {holdings && (
         <>
           <BinancePnl cryptoAccountId={syncedAccount?.id} valueUsd={totalUsd} />
-          <BinancePortfolioTrend
-            holdings={holdings}
-            usdtPrices={usdtPrices}
-            version={updatedAt}
-          />
+          <UsdUsdtCard />
           {visible.length === 0 && (
             <p className="text-sm text-subtext0">Балансов нет.</p>
           )}
@@ -193,6 +186,11 @@ export const BinanceHoldingsSection = () => {
               Мелочь: {dust.length} монет на ≈ ${dustUsd.toFixed(2)}
             </p>
           )}
+          <BinancePortfolioTrend
+            holdings={holdings}
+            usdtPrices={usdtPrices}
+            version={updatedAt}
+          />
         </>
       )}
     </div>

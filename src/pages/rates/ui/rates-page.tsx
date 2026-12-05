@@ -112,7 +112,8 @@ export const RatesPage = () => {
               </div>
             );
           }
-          if (code === "BYN") {
+          // USDT lives in the Binance block as the USD/USDT chart
+          if (code === "BYN" || code === "USDT") {
             return null;
           }
           const rate = bynPerUnit[code] ? new Decimal(bynPerUnit[code]) : null;

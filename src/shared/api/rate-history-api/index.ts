@@ -41,15 +41,19 @@ export async function fetchNbrbHistory(
   }));
 }
 
-export async function fetchBinanceHistory(
-  code: string,
+export const fetchBinanceHistory = (code: string, days: number) =>
+  fetchBinanceSymbolHistory(`${code}USDT`, days);
+
+// Daily closes of any Binance pair, e.g. "USDTUSD".
+export async function fetchBinanceSymbolHistory(
+  symbol: string,
   days: number,
 ): Promise<RatePoint[]> {
   let lastError: unknown = null;
   for (const base of BINANCE) {
     try {
       const response = await fetch(
-        `${base}/api/v3/klines?symbol=${code}USDT&interval=1d&limit=${Math.min(
+        `${base}/api/v3/klines?symbol=${symbol}&interval=1d&limit=${Math.min(
           days,
           1000,
         )}`,
