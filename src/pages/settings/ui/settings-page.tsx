@@ -2,6 +2,7 @@ import { Header } from "@widgets/header";
 
 import { AppearanceSettingCardGroup } from "@features/appearance";
 import { BackupSettingCardGroup } from "@features/backup";
+import { BankNotifySettingCard } from "@features/bank-notify";
 import { BinanceSettingCard } from "@features/binance";
 import { CurrencyCodesSettingCard } from "@features/currency-codes";
 
@@ -23,6 +24,7 @@ export const SettingsPage = () => {
           <CategoriesSettingCard />
           <CurrencyCodesSettingCard />
           <BinanceSettingCard />
+          <BankNotifySettingCard />
         </SettingCardGroup>
         <StatisticsSettingCardGroup />
         <BackupSettingCardGroup />

@@ -7,6 +7,7 @@ import {
 
 import { AccountOverviewPage } from "@pages/account-overview";
 import { BalancesPage } from "@pages/balances";
+import { BankNotifyPage } from "@pages/bank-notify";
 import { BinancePage } from "@pages/binance";
 import { CategoriesPage } from "@pages/categories";
 import { CreateAccountPage } from "@pages/create-account";
@@ -33,6 +34,7 @@ import { TransactionsPage } from "@pages/transactions";
 import { TransferOverviewPage } from "@pages/transfer-overview";
 
 import { useTextSize } from "@features/appearance";
+import { BankNotifySync } from "@features/bank-notify";
 
 import { BackButtonContextProvider } from "@shared/lib/back-button-context";
 import { cancelAllNotifications } from "@shared/lib/notifications";
@@ -134,6 +136,10 @@ const router = createBrowserRouter([
         path: "/binance",
         element: <BinancePage />,
       },
+      {
+        path: "/bank-notify",
+        element: <BankNotifyPage />,
+      },
     ],
   },
 ]);
@@ -158,6 +164,7 @@ export const App = () => {
     <BackButtonContextProvider>
       <RouterProvider router={router} />
       <BinanceAccountSync />
+      <BankNotifySync />
     </BackButtonContextProvider>
   );
 };

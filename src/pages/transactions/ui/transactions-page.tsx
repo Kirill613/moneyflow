@@ -5,6 +5,7 @@ import { CreateTransactionButton } from "@widgets/create-transaction-button";
 import { Header } from "@widgets/header";
 import { GroupedTransactionList } from "@widgets/transaction-list";
 
+import { BankNotifyReviewBanner } from "@features/bank-notify";
 import { TransactionFiltersButton } from "@features/filter-transactions";
 import { TransactionsSearchBar } from "@features/search-transactions";
 
@@ -40,6 +41,7 @@ export const TransactionsPage = () => {
         }
       />
       <main className="flex flex-col gap-4 pb-8">
+        <BankNotifyReviewBanner />
         <TransactionsSearchBar value={searchTerm} onChange={setSearchTerm} />
         <GroupedTransactionList
           showEmptyState
