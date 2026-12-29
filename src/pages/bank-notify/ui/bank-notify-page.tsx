@@ -18,6 +18,7 @@ import { useCurrenciesStore } from "@entities/currency";
 
 import {
   BankNotifyLogEntry,
+  BankNotifySource,
   ParsedOperation,
   bankNotifyApi,
   isBankNotifySupported,
@@ -42,6 +43,12 @@ const Section = ({
     {children}
   </section>
 );
+
+const SOURCE_LABELS: Record<BankNotifySource, string> = {
+  push: "Push",
+  sms: "SMS",
+  both: "Оба",
+};
 
 const statusLabel: Record<BankNotifyLogEntry["status"], [string, string]> = {
   pending: ["ждёт", "text-yellow"],
@@ -71,6 +78,8 @@ export const BankNotifyPage = () => {
     refresh,
     syncCategories,
   } = useBankNotifyStore();
+  const readsPush = config.source !== "sms";
+  const readsSms = config.source !== "push";
   const { accounts, order } = useAccountsStore();
   const {
     currencies: { currencies },
@@ -125,26 +134,31 @@ export const BankNotifyPage = () => {
             }}
           />
         </div>
-        <div className="grid grid-cols-2 gap-2">
-          {(["push", "sms"] as const).map((source) => (
+        <div className="grid grid-cols-3 gap-2">
+          {(["push", "sms", "both"] as const).map((source) => (
             <Button
               key={source}
               variant={config.source === source ? undefined : "outlined"}
               onClick={() => saveConfig({ source })}
             >
-              {source === "push" ? "Push приложения" : "SMS"}
+              {SOURCE_LABELS[source]}
             </Button>
           ))}
         </div>
-        {config.source === "push" && status && !status.hasAccess && (
+        {config.source === "both" && (
+          <p className="text-sm text-subtext1">
+            Одна операция из push и SMS добавится один раз.
+          </p>
+        )}
+        {readsPush && status && !status.hasAccess && (
           <Button onClick={() => bankNotifyApi.openAccessSettings()}>
             Выдать доступ к уведомлениям
           </Button>
         )}
-        {config.source === "push" && status?.hasAccess && (
+        {readsPush && status?.hasAccess && (
           <p className="text-sm text-green">Доступ к уведомлениям выдан.</p>
         )}
-        {config.source === "sms" && status && !status.hasSmsPermission && (
+        {readsSms && status && !status.hasSmsPermission && (
           <Button
             onClick={async () => {
               await bankNotifyApi.requestSmsPermission();
@@ -154,7 +168,7 @@ export const BankNotifyPage = () => {
             Разрешить получение SMS
           </Button>
         )}
-        {config.source === "sms" && status?.hasSmsPermission && (
+        {readsSms && status?.hasSmsPermission && (
           <p className="text-sm text-green">
             SMS от {config.smsSenders.join(", ")} читаются.
           </p>

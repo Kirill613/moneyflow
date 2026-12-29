@@ -22,6 +22,7 @@ final class BankNotifyConfig {
     static final String DEFAULT_MODEL = "gpt-6-luna";
     static final String SOURCE_PUSH = "push";
     static final String SOURCE_SMS = "sms";
+    static final String SOURCE_BOTH = "both";
 
     static final class Category {
         final String id;
@@ -55,7 +56,8 @@ final class BankNotifyConfig {
             String model = json.optString("model", "").trim();
             // gpt-5-mini / gpt-5-nano were shut down on 2026-12-11.
             if (!model.isEmpty() && !model.startsWith("gpt-5-")) config.model = model;
-            config.source = SOURCE_SMS.equals(json.optString("source")) ? SOURCE_SMS : SOURCE_PUSH;
+            String source = json.optString("source");
+            config.source = SOURCE_SMS.equals(source) || SOURCE_BOTH.equals(source) ? source : SOURCE_PUSH;
             JSONArray senders = json.optJSONArray("smsSenders");
             if (senders != null) {
                 for (int i = 0; i < senders.length(); i++) {
@@ -79,11 +81,11 @@ final class BankNotifyConfig {
     }
 
     boolean takesPush(String pkg) {
-        return enabled && SOURCE_PUSH.equals(source) && packages.contains(pkg);
+        return enabled && !SOURCE_SMS.equals(source) && packages.contains(pkg);
     }
 
     boolean takesSms(String sender) {
-        return enabled && SOURCE_SMS.equals(source) && sender != null
+        return enabled && !SOURCE_PUSH.equals(source) && sender != null
             && smsSenders.contains(sender.trim().toLowerCase(java.util.Locale.ROOT));
     }
 

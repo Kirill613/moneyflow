@@ -12,6 +12,7 @@ import { Preferences } from "@capacitor/preferences";
 const CONFIG_KEY = "bank-notify-config";
 const APPLIED_KEY = "bank-notify-applied";
 const REVIEW_KEY = "bank-notify-review";
+const PRINTS_KEY = "bank-notify-prints";
 const APPLIED_LIMIT = 500;
 
 export const ALFA_BANK_PACKAGE = "by.alfabank.insync3";
@@ -26,7 +27,7 @@ export interface BankNotifyCategory {
   title: string;
 }
 
-export type BankNotifySource = "push" | "sms";
+export type BankNotifySource = "push" | "sms" | "both";
 
 export interface BankNotifyConfig {
   enabled: boolean;
@@ -189,6 +190,19 @@ export const bankNotifyApi = {
   },
   async setReview(items: BankNotifyReviewItem[]) {
     await Preferences.set({ key: REVIEW_KEY, value: JSON.stringify(items) });
+  },
+  // Prints of handled operations, to drop the same one from the other source.
+  async getPrints<T>(): Promise<T[]> {
+    const { value } = await Preferences.get({ key: PRINTS_KEY });
+    if (!value) return [];
+    try {
+      return JSON.parse(value) as T[];
+    } catch {
+      return [];
+    }
+  },
+  async setPrints<T>(prints: T[]) {
+    await Preferences.set({ key: PRINTS_KEY, value: JSON.stringify(prints) });
   },
   getStatus: () => BankNotify.getStatus(),
   requestSmsPermission: async () =>

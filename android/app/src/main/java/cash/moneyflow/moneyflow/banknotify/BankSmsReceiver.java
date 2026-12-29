@@ -27,7 +27,7 @@ public class BankSmsReceiver extends BroadcastReceiver {
 
     private void handle(Context context, Intent intent) {
         BankNotifyConfig config = BankNotifyConfig.load(context);
-        if (!config.enabled || !BankNotifyConfig.SOURCE_SMS.equals(config.source)) return;
+        if (!config.enabled || BankNotifyConfig.SOURCE_PUSH.equals(config.source)) return;
 
         SmsMessage[] parts = Telephony.Sms.Intents.getMessagesFromIntent(intent);
         if (parts == null) return;

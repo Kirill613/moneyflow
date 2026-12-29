@@ -33,6 +33,12 @@ import {
   learnCategories,
   resolveCategoryId,
 } from "../lib/build-transaction";
+import {
+  OperationPrint,
+  dropDuplicates,
+  printOf,
+  prunePrints,
+} from "../lib/dedupe";
 import { PlanContext, PlannedTransfer, planResults } from "../lib/plan";
 
 export type ReviewDecision =
@@ -194,16 +200,22 @@ export const useBankNotifyStore = create<BankNotifyStoreState>()(
             return 0;
           }
           const applied = new Set(await bankNotifyApi.getAppliedIds());
-          const fresh = results.filter((result) => !applied.has(result.id));
+          const now = Date.now();
+          const unapplied = results.filter((result) => !applied.has(result.id));
+          const prints = await bankNotifyApi.getPrints<OperationPrint>();
+          const deduped = dropDuplicates(unapplied, prints);
           const plan = planResults(
-            fresh,
+            deduped.kept,
             buildContext(get().config),
-            Date.now(),
+            now,
           );
 
           const done = results
             .filter((result) => applied.has(result.id))
             .map((result) => result.id);
+          // the second copy of an operation from the other source
+          done.push(...deduped.duplicates);
+          const handled = new Set<string>();
           const newlyApplied: string[] = [];
           const toReview: BankNotifyReviewItem[] = [];
           let added = 0;
@@ -220,6 +232,20 @@ export const useBankNotifyStore = create<BankNotifyStoreState>()(
             }
             newlyApplied.push(...action.ids);
             done.push(...action.ids);
+            action.ids.forEach((id) => handled.add(id));
+          }
+
+          const nextPrints = prunePrints(
+            [
+              ...deduped.recent,
+              ...deduped.kept
+                .filter((result) => handled.has(result.id))
+                .map(printOf),
+            ],
+            now,
+          );
+          if (JSON.stringify(nextPrints) !== JSON.stringify(prints)) {
+            await bankNotifyApi.setPrints(nextPrints);
           }
 
           if (toReview.length > 0) {
